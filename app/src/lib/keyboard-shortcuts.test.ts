@@ -151,6 +151,34 @@ describe('keyboard shortcut routing', () => {
     const { spies, handler } = harness()
     handler(keyEvent('F8'))
     expect(spies.renameActivePage).toHaveBeenCalledOnce()
+    expect(spies.sendActivePageToNotion).toBeUndefined()
+  })
+
+  it('sends the active page to Notion on Shift+F8 without triggering rename or auto-repeat', () => {
+    const { flags, spies, handler } = harness()
+    handler(keyEvent('F8', { shiftKey: true }))
+    expect(spies.sendActivePageToNotion).toHaveBeenCalledOnce()
+    expect(spies.renameActivePage).toBeUndefined()
+
+    // Key auto-repeat while holding Shift+F8 must not retrigger send.
+    const repeated = keyEvent('F8', { shiftKey: true, repeat: true })
+    handler(repeated)
+    expect(repeated.preventDefault).toHaveBeenCalledOnce()
+    expect(spies.sendActivePageToNotion).toHaveBeenCalledOnce()
+
+    // Extra modifiers do not match.
+    handler(keyEvent('F8', { shiftKey: true, ctrlKey: true }))
+    handler(keyEvent('F8', { shiftKey: true, altKey: true }))
+    expect(spies.sendActivePageToNotion).toHaveBeenCalledOnce()
+
+    // Ignored during IME composition, modals, settings, menus, or financial tools.
+    handler(keyEvent('F8', { shiftKey: true, isComposing: true }))
+    for (const blocker of ['modalOpen', 'settingsOpen', 'menuOrContextOpen', 'financialToolsOpen']) {
+      flags.clear()
+      flags.set(blocker, true)
+      handler(keyEvent('F8', { shiftKey: true }))
+    }
+    expect(spies.sendActivePageToNotion).toHaveBeenCalledOnce()
   })
 
   it('finds the next match with Ctrl+G', () => {

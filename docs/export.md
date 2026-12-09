@@ -81,14 +81,81 @@ Mermaid diagrams follow the preview renderer's light/dark mode. Their palette is
 therefore coordinated with the selected theme, but it is not customized
 separately for every preview theme.
 
+## Send to Notion
+
+NeoPad can also send any open note tab (capture note, project note, or approved
+external Markdown file) to a configured Notion parent page as a standalone,
+editable child page using Notion's Markdown API (`Notion-Version: 2026-12-01`).
+
+### Setup and Authorization
+
+1. Have a Notion workspace owner create an internal integration with
+   permissions to read the target page and insert child pages.
+2. Open the target Notion parent page, open the top-right `...` menu, choose
+   **Add connections**, and connect the integration.
+3. Open **Settings (`Ctrl+,`) -> Notion**, paste the target parent page link
+   (or 32-character page ID / hyphenated UUID) and click **Save target**, then
+   paste the integration token and click **Save token**. For custom-domain
+   Notion links, paste the page ID directly.
+4. Click **Test connection** to verify that the saved target page is readable
+   (`GET /v1/pages/{parentPageId}`). Actual write permission is verified when a
+   note is sent.
+
+Only regular Notion pages are supported as targets (databases and data sources
+are not supported). The normalized parent page ID is stored in `config.json`;
+the integration token is stored only in the operating system credential manager
+under a separate Notion entry and is never written to `config.json` or logs.
+
+### Sending Notes
+
+Send a note using either entry point:
+
+- Press **`Shift+F8`** in the workspace to send the active tab (plain `F8`
+  continues to rename the active tab).
+- Right-click any tab and choose **Send to Notion**.
+
+Each send creates a **new standalone child page** under the configured parent
+page. The page title comes from the NeoPad tab title, and the Markdown body is
+sent as-is (including any original level-one heading, without adding a NeoPad
+footer or local file paths). Local and remote edits remain independent after
+sending; NeoPad does not sync pages or overwrite previously created Notion
+pages.
+
+When a send succeeds, the status bar shows which note was sent and exposes an
+**Open Notion page** button to open the created HTTPS page in your default
+browser.
+
+### Limits, Disconnecting, and Timeout Handling
+
+- **Local images and attachments**: Only Markdown text is sent; local images
+  and attachments are not uploaded. Local image references remain as Markdown
+  text and may appear broken or fail Notion Markdown validation.
+- **Size limits**: Requests exceeding the conservative client ceiling below
+  Notion's 500 KB limit (or rejected by Notion for complexity/size) stop with a
+  prompt to split the note; NeoPad never silently truncates or splits notes.
+- **Disconnecting**: Open **Settings -> Notion** and use **Clear** on the
+  target parent page and **Clear token** on the integration token. You can also
+  revoke the integration from the target page's **Add connections** menu in
+  Notion.
+- **Timeouts and uncertain outcomes**: NeoPad uses finite connection and
+  request timeouts, disables redirects, and never automatically replays a
+  `POST /v1/pages` write request. If a request times out, loses connection
+  after sending, or returns an unclear server response, NeoPad reports that the
+  page **may have been created**—check the target parent page in Notion before
+  sending again to avoid duplicates.
+
 ## Implementation Map
 
 ```text
-app/src/lib/markdown.ts              Shared Markdown/KaTeX/Mermaid renderer
-app/src/lib/editor-code-languages.ts Curated CodeMirror fence languages
-app/src/lib/note-export.ts           Canvas capture and A4 pagination
+app/src/lib/markdown.ts               Shared Markdown/KaTeX/Mermaid renderer
+app/src/lib/editor-code-languages.ts  Curated CodeMirror fence languages
+app/src/lib/note-export.ts            Canvas capture and A4 pagination
 app/src/composables/useNoteExport.ts  Save barrier and tab-source selection
+app/src/composables/useNotionExport.ts Notion settings state and single-flight send flow
+app/src/components/NotionSettingsSection.vue Notion settings UI and setup guide
 app/src-tauri/src/commands.rs         Native dialogs, PNG clipboard, and reveal commands
+app/src-tauri/src/notion.rs           Notion URL/ID parsing, keyring, and REST API client
+crates/neopad-core/src/config.rs      Notion target page config persistence
 crates/neopad-core/src/lib.rs         Atomic binary export writes
 ```
 

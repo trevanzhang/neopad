@@ -442,7 +442,7 @@ body {
 }
 
 .tab-context-menu {
-  --tab-context-row-height: clamp(18px, calc((100vh - 112px) / 10), 29px);
+  --tab-context-row-height: clamp(18px, calc((100vh - 112px) / 11), 29px);
   position: fixed;
   z-index: 100;
   display: grid;
@@ -1197,10 +1197,11 @@ body {
 }
 
 .status-bar {
-  gap: 18px;
+  gap: 12px;
   justify-content: flex-start;
   min-height: 27px;
   padding: 0 10px;
+  overflow: hidden;
   color: var(--np-muted);
   background: var(--np-chrome);
   border-top: 1px solid var(--np-border);
@@ -1208,7 +1209,57 @@ body {
 }
 
 .status-bar > span {
+  flex-shrink: 0;
   white-space: nowrap;
+}
+
+.status-bar > .status-message {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-notion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.status-notion-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-notion-success .status-notion-text {
+  color: var(--np-success);
+}
+
+.status-notion-error .status-notion-text {
+  color: var(--np-danger);
+}
+
+.status-notion-link {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  color: var(--np-accent);
+  background: transparent;
+  border: 1px solid var(--np-border);
+  border-radius: 2px;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.status-notion-link:hover,
+.status-notion-link:focus-visible {
+  background: var(--np-hover);
+  border-color: var(--np-accent);
 }
 
 .status-vim-mode {
@@ -1219,6 +1270,7 @@ body {
 }
 
 .status-mode {
+  flex-shrink: 0;
   margin-left: auto;
   padding: 2px 7px;
   color: inherit;
@@ -1234,6 +1286,7 @@ body {
 }
 
 .status-theme {
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   width: 24px;
@@ -3221,6 +3274,42 @@ body {
 
 .ai-privacy-note {
   margin-bottom: 0;
+}
+
+.notion-guide {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  background: var(--np-surface);
+  border: 1px solid var(--np-border);
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.notion-guide strong {
+  color: var(--np-text);
+  font-size: 12px;
+}
+
+.notion-guide p {
+  margin: 0;
+  color: var(--np-muted);
+}
+
+.notion-limit-note {
+  margin-bottom: 0;
+}
+
+.notion-feedback-success {
+  margin: 2px 0 0;
+  color: var(--np-success);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.notion-status-unavailable {
+  color: var(--np-danger) !important;
 }
 
 .ai-panel-backdrop {

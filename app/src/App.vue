@@ -63,6 +63,7 @@ import { usePreferenceState } from './composables/usePreferenceState'
 import { useNativeSettings } from './composables/useNativeSettings'
 import { useNoteLifecycle } from './composables/useNoteLifecycle'
 import { useNoteExport } from './composables/useNoteExport'
+import { useNotionExport } from './composables/useNotionExport'
 import { useWindowLifecycle } from './composables/useWindowLifecycle'
 import { editorBackgroundForTheme } from './lib/theme'
 import { normalizeShortcutInput } from './lib/shortcut'
@@ -143,7 +144,7 @@ const externalRecentNotes = ref<NoteTab[]>(initialJsonSetting<NoteTab[]>('neopad
 const appReady = ref(false)
 const statusMessage = ref('Markdown')
 const settingsOpen = ref(false)
-const settingsInitialTab = ref<'general' | 'ai'>('general')
+const settingsInitialTab = ref<'general' | 'ai' | 'notion'>('general')
 const aiPanelSession = ref<AiPanelSession | null>(null)
 const aiChatSessions = ref<Record<string, AiChatState>>({})
 const aiInlineSession = ref<AiInlineSession | null>(null)
@@ -245,6 +246,37 @@ const { exportingNote, exportNote } = useNoteExport({
   forceSave,
   text: () => t.value.status,
   safeFileName,
+})
+const {
+  notionConfig,
+  notionParentError,
+  notionParentFeedback,
+  notionTokenError,
+  notionTokenFeedback,
+  notionTestError,
+  notionTesting,
+  notionTestResult,
+  sendingToNotion,
+  notionSendFeedback,
+  loadNotionConfig,
+  saveParentPage: saveNotionParentPage,
+  clearParentPage: clearNotionParentPage,
+  storeNotionToken,
+  removeNotionToken,
+  invalidateTestResult: invalidateNotionTestResult,
+  checkNotionConnection,
+  sendTabToNotion,
+  openLastNotionPage,
+} = useNotionExport({
+  tabs,
+  activeTabId,
+  content,
+  isLoadingNote,
+  statusMessage,
+  forceSave,
+  resolveTabTitle: displayTabTitle,
+  openNotionSettings: () => openSettings('notion'),
+  text: () => t.value.notion,
 })
 const {
   searchOpen,
@@ -420,6 +452,7 @@ const handleKeydown = createKeyboardHandler({
     closeEditorFind: () => editorPane.value?.closeEditorFind(),
     cycleEditorMode,
     renameActivePage,
+    sendActivePageToNotion: () => { void sendTabToNotion(activeTabId.value) },
     toggleMainWindowMaximize,
     createLocalTab,
     closeActivePage,
@@ -447,16 +480,40 @@ const handleKeydown = createKeyboardHandler({
     saveCurrentClipboard,
   },
 })
+function displayTabTitle(tab: NoteTab) {
+  if (tab.id === 'inbox') return t.value.tabs.inbox
+  if (tab.id === 'clipboard') return t.value.tabs.clipboard
+  if (tab.systemTitle && /^Untitled(?: (\d+))?$/.test(tab.title)) {
+    return `${t.value.tabs.untitled}${tab.title.slice('Untitled'.length)}`
+  }
+  return tab.title
+}
+
 const displayTabs = computed(() => tabs.value.map((tab) => ({
   ...tab,
-  title: tab.id === 'inbox'
-      ? t.value.tabs.inbox
-    : tab.id === 'clipboard'
-      ? t.value.tabs.clipboard
-      : tab.systemTitle && /^Untitled(?: (\d+))?$/.test(tab.title)
-        ? `${t.value.tabs.untitled}${tab.title.slice('Untitled'.length)}`
-        : tab.title,
+  title: displayTabTitle(tab),
 })))
+
+const notionStatusText = computed(() => {
+  const feedback = notionSendFeedback.value
+  if (feedback.kind === 'idle') return ''
+  if (feedback.kind === 'sending') {
+    return t.value.notion.sending.replace('{title}', feedback.tabTitle)
+  }
+  if (feedback.kind === 'succeeded') {
+    const template = feedback.openError ? t.value.notion.sentOpenFailed : t.value.notion.sent
+    return template.replace('{title}', feedback.tabTitle)
+  }
+  return `${feedback.tabTitle}: ${feedback.message}`
+})
+
+const notionStatusTitle = computed(() => {
+  const feedback = notionSendFeedback.value
+  if (feedback.kind === 'succeeded' && feedback.openError) {
+    return `${notionStatusText.value} — ${feedback.openError}`
+  }
+  return notionStatusText.value
+})
 const localizedSaveState = computed(() => {
   if (saveState.value === 'Saving') {
     return t.value.status.saving
@@ -579,6 +636,7 @@ onMounted(async () => {
   await loadWorkspacePath()
   await loadAgentToolsStatus()
   await loadAiConfig()
+  await loadNotionConfig()
   await loadShortcutWarnings()
   await loadNativeUiConfig()
   await Promise.allSettled([syncWindowOpacity(), syncToggleShortcut(), syncClipboardShortcut()])
@@ -1291,12 +1349,13 @@ async function selectSearchResult(result: SearchResult) {
   focusEditorAfterPageAction()
 }
 
-function openSettings(initialTab: 'general' | 'ai' = 'general') {
+function openSettings(initialTab: 'general' | 'ai' | 'notion' = 'general') {
   settingsInitialTab.value = initialTab
   settingsOpen.value = true
   statusMessage.value = t.value.status.settings
   void loadAgentToolsStatus()
   void loadAiConfig()
+  void loadNotionConfig()
 }
 
 function closeSettings(returnFocusToEditor = true) {
@@ -1892,6 +1951,7 @@ function createLocalTabFromContent(title: string, nextContent: string) {
         :tabs="displayTabs"
         :active-tab-id="activeTabId"
         :exporting-note="exportingNote"
+        :sending-to-notion="sendingToNotion"
         :ai-renaming-tab-id="aiRenamingTabId"
         :project-directories="projectDirectories"
         :project-menu-loading="projectMenuLoading"
@@ -1902,6 +1962,7 @@ function createLocalTabFromContent(title: string, nextContent: string) {
         @reveal-tab="revealNoteInExplorer"
         @copy-tab-path="copyNoteFilePath"
         @export-tab="exportNote"
+        @send-tab-to-notion="sendTabToNotion"
         @rename-tab="renamePageById"
         @ai-rename-tab="aiRenamePageById"
         @delete-tab="deletePageById"
@@ -2101,8 +2162,22 @@ function createLocalTabFromContent(title: string, nextContent: string) {
       :ai-error="aiError"
       :ai-testing="aiTesting"
       :ai-test-succeeded="aiTestSucceeded"
+      :notion-config="notionConfig"
+      :notion-parent-error="notionParentError"
+      :notion-parent-feedback="notionParentFeedback"
+      :notion-token-error="notionTokenError"
+      :notion-token-feedback="notionTokenFeedback"
+      :notion-test-error="notionTestError"
+      :notion-testing="notionTesting"
+      :notion-test-result="notionTestResult"
+      :save-notion-parent-page="saveNotionParentPage"
+      :clear-notion-parent-page="clearNotionParentPage"
+      :save-notion-token="storeNotionToken"
+      :clear-notion-token="removeNotionToken"
+      :test-notion-connection="checkNotionConnection"
       :initial-tab="settingsInitialTab"
       :messages="t.settings"
+      :notion-messages="t.notion"
       :menu-messages="t.menu"
       @close="closeSettings"
       @toggle-always-on-top="togglePin"
@@ -2139,6 +2214,7 @@ function createLocalTabFromContent(title: string, nextContent: string) {
       @save-ai-api-key="storeApiKey"
       @clear-ai-api-key="removeApiKey"
       @test-ai-connection="checkConnection"
+      @invalidate-notion-test="invalidateNotionTestResult"
     />
 
     <AiAssistantPanel
@@ -2269,7 +2345,27 @@ function createLocalTabFromContent(title: string, nextContent: string) {
         :vim-mode="activeVimMode ? activeVimMode.toUpperCase() : ''"
         @cycle-editor-mode="cycleEditorMode"
         @toggle-theme="toggleTheme"
-      />
+      >
+        <span
+          v-if="notionStatusText"
+          class="status-notion"
+          :class="{
+            'status-notion-error': notionSendFeedback.kind === 'failed' || (notionSendFeedback.kind === 'succeeded' && Boolean(notionSendFeedback.openError)),
+            'status-notion-success': notionSendFeedback.kind === 'succeeded' && !notionSendFeedback.openError,
+          }"
+        >
+          <span class="status-notion-text" :title="notionStatusTitle">{{ notionStatusText }}</span>
+          <button
+            v-if="notionSendFeedback.kind === 'succeeded'"
+            type="button"
+            class="status-notion-link"
+            :title="notionSendFeedback.url"
+            @click="openLastNotionPage"
+          >
+            {{ t.status.openNotionPage }}
+          </button>
+        </span>
+      </StatusBar>
     </template>
   </AppShell>
 </template>

@@ -63,6 +63,7 @@ export function getShortcutHelpGroups(language: AppLanguage, context: HelpContex
         { keys: 'Alt+Del', description: zh ? '\u5c06\u5f53\u524d笔记\u79fb\u5165\u56de\u6536\u7ad9' : 'Move the current note to Trash' },
         { keys: 'F4', description: zh ? '\u663e\u793a/\u9690\u85cf笔记与项目\u6587\u4ef6\u6d4f\u89c8\u5668' : 'Show or hide the note and project file browser' },
         { keys: 'F8', description: zh ? '\u91cd\u547d\u540d\u5f53\u524d\u6807\u7b7e\u9875' : 'Rename the current tab' },
+        { keys: 'Shift+F8', description: zh ? '发送当前笔记到 Notion' : 'Send the current note to Notion' },
         { keys: 'F12', description: zh ? '\u5f52\u6863\u5f53\u524d\u7b14\u8bb0' : 'Archive the current note' },
       ],
     },

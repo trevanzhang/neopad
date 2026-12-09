@@ -24,6 +24,7 @@ describe('help content', () => {
       'View and tools',
     ])
     expect(groups[0]?.rows[0]).toEqual({ keys: 'Alt+Z', description: 'Show or hide the window' })
+    expect(groups.flatMap((group) => group.rows).find((row) => row.keys === 'Shift+F8')?.description).toContain('Notion')
     expect(groups.flatMap((group) => group.rows).find((row) => row.keys === 'Esc')?.description).toContain('Close the current panel')
   })
 

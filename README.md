@@ -94,8 +94,17 @@ The repository currently contains a working Windows-focused MVP:
   ordinary notes, it can ask the configured AI provider for a concise title
   and update both the tab title and the note's first-level heading.
 - The reorganized Settings center groups General, Editor, Preview, Vim,
-  Shortcuts, AI, and Agent tools controls in a focused dialog, including configurable
+  Shortcuts, AI, Notion, and Agent tools controls in a focused dialog, including configurable
   visibility and clipboard-capture shortcuts.
+- Optional **Send to Notion** lets you configure a Notion internal integration
+  token (stored in the system credential manager) and a regular target parent
+  page in **Settings -> Notion**, then send any open capture, project, or
+  approved external Markdown tab via **`Shift+F8`** or the tab context menu.
+  Each send creates a new standalone, editable child page directly via Notion's
+  Markdown API (no sync, no local image upload, and no automatic retry after
+  uncertain timeouts—check the target page first). See
+  [Markdown preview, export, and Notion](docs/export.md#send-to-notion) for
+  authorization, disconnecting, and limit details.
 - Optional AI collaboration provides a compact `Ctrl+K` note chat, bounded all-note context search, and independent `//`
   commands for continue, polish, summarize, and Chinese-English translation.
   A selected `//` command applies its result directly as one undoable edit;
@@ -285,6 +294,7 @@ F6              Open or close the reminder list
 Shift+F1        Open or close the financial calculator
 F7              Toggle window on top
 F8              Rename current page and its untouched default heading
+Shift+F8        Send the current note to Notion
 F9              Toggle day/night mode
 F10             Toggle preview theme
 Ctrl+,          Open settings

@@ -50,6 +50,7 @@ export interface KeyboardActions {
   closeEditorFind: () => void
   cycleEditorMode: () => void
   renameActivePage: () => void | Promise<void>
+  sendActivePageToNotion: () => void | Promise<void>
   toggleMainWindowMaximize: () => void | Promise<void>
   createLocalTab: () => void | Promise<void>
   closeActivePage: () => void | Promise<void>
@@ -90,6 +91,10 @@ export function matchesDeletePageShortcut(event: KeyboardEvent) {
   return event.key === 'Delete' && event.altKey && !event.ctrlKey && !event.shiftKey && !event.metaKey
 }
 
+export function matchesSendToNotionShortcut(event: KeyboardEvent) {
+  return event.key === 'F8' && event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey
+}
+
 export function isEditableElement(element: EventTarget | null) {
   if (!(element instanceof HTMLElement)) return false
   return element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement ||
@@ -124,7 +129,7 @@ export function createKeyboardHandler({ state, actions }: KeyboardShortcutContex
       const key = event.key.toLowerCase()
       const blockedCtrl = event.ctrlKey && !event.altKey && !event.metaKey && ['tab', 'n', 'w', 'o', ','].includes(key)
       const blockedFunction = plainKey(event, event.key) && ['F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'].includes(event.key)
-      if (blockedCtrl || blockedFunction || (event.key === 'F1' && event.shiftKey) || matchesDeletePageShortcut(event) || matchesEditorModeShortcut(event)) consume(event)
+      if (blockedCtrl || blockedFunction || (event.key === 'F1' && event.shiftKey) || matchesDeletePageShortcut(event) || matchesEditorModeShortcut(event) || matchesSendToNotionShortcut(event)) consume(event)
       return
     }
 
@@ -181,6 +186,9 @@ export function createKeyboardHandler({ state, actions }: KeyboardShortcutContex
     }
 
     if (matchesEditorModeShortcut(event)) { consume(event, actions.cycleEditorMode); return }
+    if (matchesSendToNotionShortcut(event) && workspaceClear()) {
+      consume(event, event.repeat ? undefined : () => void actions.sendActivePageToNotion()); return
+    }
     if (plainKey(event, 'F8') && workspaceClear()) { consume(event, () => void actions.renameActivePage()); return }
     if (event.key === 'Enter' && event.altKey && !event.ctrlKey && !event.shiftKey && !event.metaKey) {
       consume(event, () => { if (state.nativeRuntime()) void actions.toggleMainWindowMaximize() }); return

@@ -30,7 +30,9 @@ export type AppMessages = {
     exportPngToClipboard: string
     exportPngToClipboardMobile: string
     exportAsPdf: string
+    sendToNotion: string
     f8: string
+    shiftF8: string
     altDel: string
     f12: string
     ctrlW: string
@@ -182,6 +184,7 @@ export type AppMessages = {
     insertTextTab: string
     advancedTab: string
     aiTab: string
+    notionTab: string
     about: string
     aboutDescription: string
     version: string
@@ -344,6 +347,67 @@ export type AppMessages = {
     renamePrompt: string
     renameEmptyTitle: string
   }
+  notion: {
+    sectionTitle: string
+    description: string
+    setupTitle: string
+    setupStep1: string
+    setupStep2: string
+    setupStep3: string
+    localImageNotice: string
+    parentPageLabel: string
+    parentPagePlaceholder: string
+    parentPageHint: string
+    saveParentPage: string
+    clearParentPage: string
+    parentPageSaved: string
+    parentPageCleared: string
+    parentPageNotConfigured: string
+    parentPageConfigured: string
+    parentPageCachedTitle: string
+    tokenLabel: string
+    tokenPlaceholder: string
+    saveToken: string
+    clearToken: string
+    tokenSaved: string
+    tokenCleared: string
+    tokenConfigured: string
+    tokenNotConfigured: string
+    tokenUnavailable: string
+    testConnection: string
+    testingConnection: string
+    testReadableWithTitle: string
+    testReadableUntitled: string
+    unsavedChangesBeforeTest: string
+    privacyNote: string
+    sending: string
+    sent: string
+    sentOpenFailed: string
+    configureFirst: string
+    desktopOnly: string
+    noteLoading: string
+    documentChangedRetry: string
+    localSaveFailed: string
+    readFailed: string
+    openUrlFailed: string
+    errInvalidParentPage: string
+    errCustomDomainUrl: string
+    errNotConfigured: string
+    errKeyringUnavailable: string
+    errEmptyToken: string
+    errEmptyNote: string
+    errPayloadTooLarge: string
+    errConnectionFailed: string
+    errUnauthorized: string
+    errTargetInaccessible: string
+    errNotAPage: string
+    errInvalidContent: string
+    errRateLimited: string
+    errRateLimitedWithRetry: string
+    errServerError: string
+    errOutcomeUnknown: string
+    errConfigIo: string
+  }
   search: {
     title: string
     placeholder: string
@@ -474,6 +538,7 @@ export type AppMessages = {
     unpinned: string
     agentCliPathCopied: string
     aiRenamed: string
+    openNotionPage: string
     chars: string
     switchToLight: string
     switchToDark: string
@@ -509,7 +574,9 @@ export const messages: Record<AppLanguage, AppMessages> = {
       exportPngToClipboard: 'Export PNG to Clipboard',
       exportPngToClipboardMobile: 'Export PNG to Clipboard (Mobile)',
       exportAsPdf: 'Export as PDF...',
+      sendToNotion: 'Send to Notion',
       f8: 'F8',
+      shiftF8: 'Shift+F8',
       altDel: 'Alt+Del',
       f12: 'F12',
       ctrlW: 'Ctrl+W',
@@ -679,6 +746,7 @@ export const messages: Record<AppLanguage, AppMessages> = {
       insertTextTab: 'Insert Text',
       advancedTab: 'Vim',
       aiTab: 'AI',
+      notionTab: 'Notion',
       about: 'About',
       aboutDescription: 'A lightweight, local-first Markdown desktop note pad.',
       version: 'Version',
@@ -841,6 +909,67 @@ export const messages: Record<AppLanguage, AppMessages> = {
       renamePrompt: 'Create a concise, specific title for this note based only on its content. Return exactly one plain-text title with no Markdown, quotes, label, or explanation. Keep it under 40 characters when possible.',
       renameEmptyTitle: 'AI did not return a usable title. The original title was kept; please try again.',
     },
+    notion: {
+      sectionTitle: 'Send to Notion',
+      description: 'Send any open tab to a configured Notion parent page as a standalone editable child page.',
+      setupTitle: 'Setup guide',
+      setupStep1: '1. Have a workspace owner create an internal integration in Notion with permissions to read the target page and insert child pages.',
+      setupStep2: '2. Open the target page in Notion, open the top-right "..." menu -> Add connections, and connect your integration.',
+      setupStep3: '3. Copy the target page link (or page ID) and save it below along with the integration token.',
+      localImageNotice: 'Sends Markdown text only; local images are not uploaded. Each send creates a new standalone page with no sync. Databases and data sources are not supported as targets.',
+      parentPageLabel: 'Target parent page link or ID',
+      parentPagePlaceholder: 'https://www.notion.so/... or 32-char page ID',
+      parentPageHint: 'Accepts a 32-character hex ID, hyphenated UUID, or standard Notion page link. For custom-domain links, paste the page ID directly.',
+      saveParentPage: 'Save target',
+      clearParentPage: 'Clear',
+      parentPageSaved: 'Target parent page saved.',
+      parentPageCleared: 'Target parent page cleared.',
+      parentPageNotConfigured: 'No target parent page saved',
+      parentPageConfigured: 'Saved page ID: {id}',
+      parentPageCachedTitle: 'Last verified title: {title}',
+      tokenLabel: 'Integration token',
+      tokenPlaceholder: 'Paste a new token (leave blank to keep saved token)',
+      saveToken: 'Save token',
+      clearToken: 'Clear token',
+      tokenSaved: 'Integration token saved in secure storage.',
+      tokenCleared: 'Integration token cleared.',
+      tokenConfigured: 'Stored in the system credential manager',
+      tokenNotConfigured: 'Not configured',
+      tokenUnavailable: 'System credential store unavailable',
+      testConnection: 'Test connection',
+      testingConnection: 'Testing...',
+      testReadableWithTitle: 'Target page is readable: "{title}" (write permission is verified when sending a note)',
+      testReadableUntitled: 'Target page is readable (untitled; write permission is verified when sending a note)',
+      unsavedChangesBeforeTest: 'Save your pending parent page or token changes before testing.',
+      privacyNote: 'The integration token is stored only in the system credential manager and never written to config.json. Notes are sent only when you press Shift+F8 or choose Send to Notion.',
+      sending: 'Sending "{title}" to Notion...',
+      sent: 'Sent "{title}" to Notion',
+      sentOpenFailed: 'Sent "{title}" to Notion (could not open browser)',
+      configureFirst: 'Configure Notion parent page and token in Settings first.',
+      desktopOnly: 'Send to Notion is only available in the desktop app.',
+      noteLoading: 'Wait for the note to finish loading before sending to Notion.',
+      documentChangedRetry: 'The active document changed while waiting to save; please try sending again.',
+      localSaveFailed: 'Could not save local changes; sending to Notion was cancelled.',
+      readFailed: 'Could not read the selected tab; sending to Notion was cancelled.',
+      openUrlFailed: 'Could not open the Notion page in your browser.',
+      errInvalidParentPage: 'Invalid Notion page URL or page ID.',
+      errCustomDomainUrl: 'Unrecognized custom-domain link. Paste the Notion page ID directly.',
+      errNotConfigured: 'Configure both the target parent page and integration token first.',
+      errKeyringUnavailable: 'System credential store is unavailable. Check OS keychain or credential manager access.',
+      errEmptyToken: 'Enter a Notion integration token before saving.',
+      errEmptyNote: 'Cannot send a blank note to Notion.',
+      errPayloadTooLarge: 'Note is too large or complex for Notion. Split it into smaller notes before sending.',
+      errConnectionFailed: 'Could not connect to Notion. Check your network and try again.',
+      errUnauthorized: 'Notion rejected the token (401). Check your integration token in Settings.',
+      errTargetInaccessible: 'Cannot access the target page (403/404). Verify the page ID, integration permissions, and Add connections on that page.',
+      errNotAPage: 'The target is not a regular Notion page. Databases and data sources are not supported.',
+      errInvalidContent: 'Notion rejected the Markdown content. Check formatting or remove unsupported local image references.',
+      errRateLimited: 'Notion rate limited this request (429). Wait a moment and retry manually.',
+      errRateLimitedWithRetry: 'Notion rate limited this request (429). Wait {seconds}s and retry manually.',
+      errServerError: 'Notion returned an unexpected server error. Try again later.',
+      errOutcomeUnknown: 'Request timed out or response was unclear. The page may have been created; check the target page in Notion first.',
+      errConfigIo: 'Could not read or save NeoPad configuration.',
+    },
     search: {
       title: 'Search',
       placeholder: 'Search notes',
@@ -971,6 +1100,7 @@ export const messages: Record<AppLanguage, AppMessages> = {
       unpinned: 'Unpinned',
       agentCliPathCopied: 'NeoPad CLI path copied',
       aiRenamed: 'Renamed to "{title}"',
+      openNotionPage: 'Open Notion page',
       chars: 'chars',
       switchToLight: 'Switch to light theme',
       switchToDark: 'Switch to dark theme',
@@ -1004,7 +1134,9 @@ export const messages: Record<AppLanguage, AppMessages> = {
       exportPngToClipboard: '\u5bfc\u51fa PNG \u5230\u526a\u8d34\u677f',
       exportPngToClipboardMobile: '\u5bfc\u51fa PNG \u5230\u526a\u8d34\u677f\uff08\u624b\u673a\uff09',
       exportAsPdf: '\u5bfc\u51fa\u4e3a PDF...',
+      sendToNotion: '发送到 Notion',
       f8: 'F8',
+      shiftF8: 'Shift+F8',
       altDel: 'Alt+Del',
       f12: 'F12',
       ctrlW: 'Ctrl+W',
@@ -1174,6 +1306,7 @@ export const messages: Record<AppLanguage, AppMessages> = {
       insertTextTab: '\u63d2\u5165\u6587\u672c',
       advancedTab: 'Vim \u6a21\u5f0f',
       aiTab: 'AI',
+      notionTab: 'Notion',
       about: '\u5173\u4e8e',
       aboutDescription: '\u8f7b\u91cf\u3001\u672c\u5730\u4f18\u5148\u7684 Markdown \u684c\u9762\u4fbf\u7b7a\u3002',
       version: '\u7248\u672c',
@@ -1336,6 +1469,67 @@ export const messages: Record<AppLanguage, AppMessages> = {
       renamePrompt: '仅根据这篇笔记的内容，生成一个简洁、具体的标题。只返回一行纯文本标题，不要 Markdown、引号、标签或解释；尽量不超过 20 个汉字。',
       renameEmptyTitle: 'AI 未返回可用标题，已保留原标题，请重试。',
     },
+    notion: {
+      sectionTitle: '发送到 Notion',
+      description: '将任意标签页作为独立、可编辑的子页面发送到已配置的 Notion 父页面下。',
+      setupTitle: '配置说明',
+      setupStep1: '1. 由工作区所有者在 Notion 创建内部连接（Internal Integration），并授予读取目标页面和创建子页面所需权限。',
+      setupStep2: '2. 打开目标 Notion 页面，在右上角「...」菜单的 Add connections 中添加该连接。',
+      setupStep3: '3. 复制目标页面链接（或页面 ID），在下方与连接令牌分别保存。',
+      localImageNotice: '发送 Markdown 正文；本地图片不会随笔记上传。每次发送都会新建独立页面，后续本地与远端编辑各自独立；暂不支持数据库/数据源作为目标。',
+      parentPageLabel: '目标父页面链接或 ID',
+      parentPagePlaceholder: '粘贴 Notion 页面链接或 32 位页面 ID',
+      parentPageHint: '支持 32 位十六进制 ID、带连字符 UUID 及常见 Notion 复制链接；自定义域名链接请直接粘贴页面 ID。',
+      saveParentPage: '保存目标页',
+      clearParentPage: '清除',
+      parentPageSaved: '目标父页面已保存。',
+      parentPageCleared: '目标父页面已清除。',
+      parentPageNotConfigured: '尚未设置目标父页面',
+      parentPageConfigured: '已保存页面 ID：{id}',
+      parentPageCachedTitle: '上次读取的标题：{title}',
+      tokenLabel: '连接令牌',
+      tokenPlaceholder: '粘贴新的连接令牌（留空则保留已保存令牌）',
+      saveToken: '保存令牌',
+      clearToken: '清除令牌',
+      tokenSaved: '连接令牌已保存到系统凭据管理器。',
+      tokenCleared: '连接令牌已清除。',
+      tokenConfigured: '已保存在系统凭据管理器中',
+      tokenNotConfigured: '尚未设置',
+      tokenUnavailable: '系统凭据库不可用',
+      testConnection: '测试连接',
+      testingConnection: '测试中...',
+      testReadableWithTitle: '目标页面可读取：「{title}」（真实写入权限将在实际发送时验证）',
+      testReadableUntitled: '目标页面可读取（无标题；真实写入权限将在实际发送时验证）',
+      unsavedChangesBeforeTest: '表单有未保存改动，请先保存父页面或连接令牌后再测试。',
+      privacyNote: '连接令牌仅保存在系统凭据管理器中，不写入 config.json。仅在你主动按 Shift+F8 或右键选择「发送到 Notion」时发送笔记正文。',
+      sending: '正在发送「{title}」到 Notion...',
+      sent: '已发送到 Notion：「{title}」',
+      sentOpenFailed: '已发送到 Notion：「{title}」（打开浏览器失败）',
+      configureFirst: '请先在设置中配置 Notion 目标父页面和连接令牌。',
+      desktopOnly: '「发送到 Notion」仅在桌面客户端中可用。',
+      noteLoading: '笔记仍在加载中，请稍后再发送到 Notion。',
+      documentChangedRetry: '等待保存期间当前文档已切换，已取消本次发送，请重试。',
+      localSaveFailed: '本地保存失败，已取消发送到 Notion。',
+      readFailed: '读取所选标签内容失败，已取消发送到 Notion。',
+      openUrlFailed: '无法在浏览器中打开该 Notion 页面。',
+      errInvalidParentPage: '无效的 Notion 页面链接或页面 ID。',
+      errCustomDomainUrl: '无法识别自定义域名链接，请直接粘贴 Notion 页面 ID。',
+      errNotConfigured: '请先保存目标父页面和连接令牌。',
+      errKeyringUnavailable: '系统凭据库不可用，请检查系统凭据管理器权限。',
+      errEmptyToken: '请输入连接令牌后再保存。',
+      errEmptyNote: '空白笔记无法发送到 Notion。',
+      errPayloadTooLarge: '笔记超出 Notion 请求大小限制或结构过于复杂，请拆分笔记后再发送。',
+      errConnectionFailed: '无法连接 Notion，请检查网络后重试。',
+      errUnauthorized: 'Notion 凭据未通过验证（401），请检查设置中的连接令牌。',
+      errTargetInaccessible: '无法访问目标页面（403/404），请检查页面 ID、连接权限及页面右上角 Add connections 共享状态。',
+      errNotAPage: '目标不是普通 Notion 页面；暂不支持数据库或数据源作为目标。',
+      errInvalidContent: 'Notion 拒绝了该 Markdown 内容，请检查语法或移除不支持的本地图片引用。',
+      errRateLimited: '触发 Notion 限流（429），请稍后手动重试。',
+      errRateLimitedWithRetry: '触发 Notion 限流（429），请等待 {seconds} 秒后手动重试。',
+      errServerError: 'Notion 服务返回异常状态，请稍后重试。',
+      errOutcomeUnknown: '请求超时或结果不明，页面可能已创建，请先查看 Notion 目标页。',
+      errConfigIo: '读写 NeoPad 配置失败。',
+    },
     search: {
       title: '\u641c\u7d22',
       placeholder: '\u641c\u7d22\u7b14\u8bb0',
@@ -1466,6 +1660,7 @@ export const messages: Record<AppLanguage, AppMessages> = {
       unpinned: '\u5df2\u53d6\u6d88\u7f6e\u9876',
       agentCliPathCopied: '\u5df2\u590d\u5236 CLI \u8def\u5f84',
       aiRenamed: '\u5df2\u91cd\u547d\u540d\u4e3a\u201c{title}\u201d',
+      openNotionPage: '打开 Notion 页面',
       chars: '\u5b57\u7b26',
       switchToLight: '\u5207\u6362\u81f3\u65e5\u95f4\u6a21\u5f0f',
       switchToDark: '\u5207\u6362\u81f3\u591c\u95f4\u6a21\u5f0f',

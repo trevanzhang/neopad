@@ -16,6 +16,11 @@ import type {
   AiConversationMessage,
   AiGenerateResponse,
 } from '../types/ai'
+import type {
+  NotionConfigInfo,
+  NotionSendResult,
+  NotionTestResult,
+} from '../types/notion'
 
 export function calculateFinance(request: FinanceRequest): Promise<FinanceResponse> {
   if (!isTauriRuntime()) return Promise.reject({ code: 'unavailable', field: 'result' })
@@ -105,6 +110,34 @@ export function clearAiApiKey(): Promise<void> {
 
 export function testAiConnection(): Promise<void> {
   return invoke('test_ai_connection_command')
+}
+
+export function getNotionConfig(): Promise<NotionConfigInfo> {
+  return invoke('get_notion_config_command')
+}
+
+export function saveNotionParentPage(target: string): Promise<NotionConfigInfo> {
+  return invoke('save_notion_parent_page_command', { target })
+}
+
+export function clearNotionParentPage(): Promise<NotionConfigInfo> {
+  return invoke('clear_notion_parent_page_command')
+}
+
+export function saveNotionToken(token: string): Promise<NotionConfigInfo> {
+  return invoke('save_notion_token_command', { token })
+}
+
+export function clearNotionToken(): Promise<NotionConfigInfo> {
+  return invoke('clear_notion_token_command')
+}
+
+export function testNotionConnection(): Promise<NotionTestResult> {
+  return invoke('test_notion_connection_command')
+}
+
+export function sendNoteToNotion(title: string, markdown: string): Promise<NotionSendResult> {
+  return invoke('send_note_to_notion_command', { request: { title, markdown } })
 }
 
 export function generateAiText(

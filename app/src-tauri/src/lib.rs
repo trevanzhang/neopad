@@ -5,6 +5,7 @@ mod commands;
 mod file_manager;
 mod hotkey;
 mod installer;
+mod notion;
 mod tray;
 #[cfg(target_os = "windows")]
 mod webdriver;
@@ -205,6 +206,13 @@ pub fn run() {
             ai::clear_ai_api_key_command,
             ai::test_ai_connection_command,
             ai::generate_ai_text_command,
+            notion::get_notion_config_command,
+            notion::save_notion_parent_page_command,
+            notion::clear_notion_parent_page_command,
+            notion::save_notion_token_command,
+            notion::clear_notion_token_command,
+            notion::test_notion_connection_command,
+            notion::send_note_to_notion_command,
             app_version,
             commands::list_project_directories_command,
             commands::create_project_directory_command,

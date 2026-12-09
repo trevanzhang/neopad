@@ -17,7 +17,7 @@ defineEmits<{ cycleEditorMode: []; toggleTheme: [] }>()
   <footer class="status-bar">
     <span>{{ state }}</span>
     <span>{{ characters }} {{ charsLabel }}</span>
-    <span>{{ mode }}</span>
+    <span class="status-message" :title="mode">{{ mode }}</span>
     <span v-if="vimMode" class="status-vim-mode">{{ vimMode }}</span>
     <slot />
     <button type="button" class="status-mode" @click="$emit('cycleEditorMode')">{{ editorMode }}</button>

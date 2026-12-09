@@ -103,6 +103,16 @@ Implemented MVP capabilities:
   the complete A4 page. PNG and PDF output ends with a `Powered by NeoPad`
   footer. Export rendering stays content-focused and loads its heavier engines
   on demand.
+- Optional one-way **Send to Notion** from the tab context menu or `Shift+F8`.
+  Users configure a single regular Notion target parent page in `config.json`
+  and store a Notion internal integration token separately in the system
+  credential manager. Each explicit send runs the normal save barrier for the
+  active tab (or reads the validated source for an inactive tab), creates one
+  new standalone editable child page via `POST https://api.notion.com/v1/pages`
+  (`Notion-Version: 2026-12-01`, `markdown_version: "v2"`), and offers an
+  **Open Notion page** action in the status bar. Local images are not uploaded,
+  requests over the safe size limit stop with a split-note prompt, and
+  uncertain timeout/server outcomes never auto-replay.
 - `Ctrl+O`, native file drag and drop, and operating-system file associations
   open external Markdown files in place and autosave changes back to their
   original paths. Writes use content revisions to detect out-of-band edits.
