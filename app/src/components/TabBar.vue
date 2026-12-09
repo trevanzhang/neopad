@@ -10,6 +10,7 @@ const props = defineProps<{
   tabs: NoteTab[]
   activeTabId: string
   exportingNote: boolean
+  sendingToNotion: boolean
   aiRenamingTabId: string | null
   projectDirectories: string[]
   projectMenuLoading: boolean
@@ -31,6 +32,7 @@ const emit = defineEmits<{
   revealTab: [tabId: string]
   copyTabPath: [tabId: string]
   exportTab: [tabId: string, format: NoteExportFormat, destination?: NoteExportDestination]
+  sendTabToNotion: [tabId: string]
   updateTabColor: [tabId: string, color: string | null]
   newTab: []
   toggleLibrary: []
@@ -117,6 +119,13 @@ function runExportContextAction(
   if (!tabId) return
   contextMenu.value = null
   emit('exportTab', tabId, format, destination)
+}
+
+function runSendToNotionContextAction() {
+  const tabId = contextMenu.value?.tabId
+  if (!tabId) return
+  contextMenu.value = null
+  emit('sendTabToNotion', tabId)
 }
 
 function moveToProject(directory: string) {
@@ -437,6 +446,10 @@ function endTabDrag() {
       </div>
       <button type="button" role="menuitem" :disabled="exportingNote" @click="runExportContextAction('pdf', 'file')">
         {{ messages.exportAsPdf }}
+      </button>
+      <button type="button" role="menuitem" :disabled="sendingToNotion" @click="runSendToNotionContextAction">
+        <span>{{ messages.sendToNotion }}</span>
+        <span class="tab-context-shortcut">{{ messages.shiftF8 }}</span>
       </button>
       <template v-if="isNoteTab(contextTab())">
         <div class="menu-separator" role="separator" />

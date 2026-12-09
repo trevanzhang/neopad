@@ -24,6 +24,8 @@ pub struct AppConfig {
     #[serde(default)]
     pub ai: AiConfig,
     #[serde(default)]
+    pub notion: NotionConfig,
+    #[serde(default)]
     pub approved_external_markdown_paths: Vec<String>,
     #[serde(default)]
     pub ui: UiConfig,
@@ -231,6 +233,15 @@ pub struct AiConfig {
     pub model: String,
 }
 
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct NotionConfig {
+    #[serde(default)]
+    pub parent_page_id: String,
+    #[serde(default)]
+    pub parent_page_title: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum Theme {
@@ -265,6 +276,7 @@ impl AppConfig {
             clipboard_target: "clipboard".to_owned(),
             max_search_results: 100,
             ai: AiConfig::default(),
+            notion: NotionConfig::default(),
             approved_external_markdown_paths: Vec::new(),
             ui: UiConfig::default(),
         }
@@ -419,5 +431,41 @@ mod tests {
 
         let config: AppConfig = serde_json::from_value(value).expect("legacy config");
         assert_eq!(config.ai, AiConfig::default());
+    }
+
+    #[test]
+    fn old_config_without_notion_uses_empty_defaults_and_preserves_fields() {
+        let mut original = AppConfig::default_for_workspace("~/.neopad");
+        original.ai.enabled = true;
+        original.ai.base_url = "https://example.com/v1".to_owned();
+        original.ai.model = "test-model".to_owned();
+        original.ui.language = "en".to_owned();
+
+        let mut value = serde_json::to_value(&original).expect("serialize config");
+        value
+            .as_object_mut()
+            .expect("config object")
+            .remove("notion");
+
+        let config: AppConfig = serde_json::from_value(value).expect("legacy config");
+        assert_eq!(config.notion, NotionConfig::default());
+        assert_eq!(config.ai, original.ai);
+        assert_eq!(config.ui.language, "en");
+    }
+
+    #[test]
+    fn save_config_round_trips_notion_settings() {
+        let temp = tempfile::tempdir().expect("temp dir");
+        let workspace = init_workspace(Some(temp.path().join("workspace"))).expect("workspace");
+        let mut config = load_config(&workspace).expect("load config");
+        config.notion.parent_page_id = "12345678-1234-4234-8234-123456789abc".to_owned();
+        config.notion.parent_page_title = "Inbox Parent".to_owned();
+        save_config(&workspace, &config).expect("save config");
+        let loaded = load_config(&workspace).expect("reload config");
+        assert_eq!(
+            loaded.notion.parent_page_id,
+            "12345678-1234-4234-8234-123456789abc"
+        );
+        assert_eq!(loaded.notion.parent_page_title, "Inbox Parent");
     }
 }

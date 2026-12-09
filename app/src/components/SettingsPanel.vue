@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import AiSettingsSection from './AiSettingsSection.vue'
+import NotionSettingsSection from './NotionSettingsSection.vue'
 import type { AppLanguage, AppMessages } from '../lib/i18n'
 import { getHelpContent } from '../lib/help-content'
 import type { EditorMode, PreviewContentWidth, PreviewFontFamily, PreviewLineHeight, PreviewTheme } from '../types/editor'
 import type { AiConfig } from '../types/ai'
+import type { NotionConfigInfo, NotionTestResult } from '../types/notion'
 
-type SettingsTab = 'general' | 'preview' | 'shortcuts' | 'insertText' | 'advanced' | 'ai' | 'agents' | 'about'
+type SettingsTab = 'general' | 'preview' | 'shortcuts' | 'insertText' | 'advanced' | 'ai' | 'notion' | 'agents' | 'about'
 type TitleDoubleClickAction = 'none' | 'delete' | 'rename'
 import type { AgentToolsStatus } from '../lib/invoke'
 
@@ -46,8 +48,22 @@ const props = defineProps<{
   aiError: string | null
   aiTesting: boolean
   aiTestSucceeded: boolean
+  notionConfig: NotionConfigInfo
+  notionParentError: string | null
+  notionParentFeedback: string | null
+  notionTokenError: string | null
+  notionTokenFeedback: string | null
+  notionTestError: string | null
+  notionTesting: boolean
+  notionTestResult: NotionTestResult | null
+  saveNotionParentPage: (target: string) => Promise<boolean>
+  clearNotionParentPage: () => Promise<boolean>
+  saveNotionToken: (token: string) => Promise<boolean>
+  clearNotionToken: () => Promise<boolean>
+  testNotionConnection: (hasUnsavedChanges: boolean) => Promise<boolean>
   initialTab?: SettingsTab
   messages: AppMessages['settings']
+  notionMessages: AppMessages['notion']
   menuMessages: AppMessages['menu']
 }>()
 
@@ -87,6 +103,7 @@ const emit = defineEmits<{
   'save-ai-api-key': [apiKey: string]
   'clear-ai-api-key': []
   'test-ai-connection': []
+  'invalidate-notion-test': []
 }>()
 
 const activeTab = ref<SettingsTab>(props.initialTab ?? 'general')
@@ -105,6 +122,7 @@ const activeTabLabel = computed<keyof AppMessages['settings']>(() => {
     insertText: 'insertTextTab',
     advanced: 'advancedTab',
     ai: 'aiTab',
+    notion: 'notionTab',
     agents: 'agentTools',
     about: 'about',
   }
@@ -196,6 +214,10 @@ function deleteCustomText(current: string[]) {
       <button type="button" :aria-current="activeTab === 'ai' ? 'page' : undefined" :class="{ active: activeTab === 'ai' }" @click="activeTab = 'ai'">
         <svg class="settings-tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.7v2.1M8 12.2v2.1M1.7 8h2.1M12.2 8h2.1M3.5 3.5L5 5M11 11l1.5 1.5M12.5 3.5L11 5M5 11l-1.5 1.5" /><circle cx="8" cy="8" r="2.55" /></svg>
         <span>{{ messages.aiTab }}</span>
+      </button>
+      <button type="button" :aria-current="activeTab === 'notion' ? 'page' : undefined" :class="{ active: activeTab === 'notion' }" @click="activeTab = 'notion'">
+        <svg class="settings-tab-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.2" width="11" height="11.6" rx="1.5" /><path d="M5.4 10.9V5.1l5.2 5.8V5.1" /></svg>
+        <span>{{ messages.notionTab }}</span>
       </button>
       <button type="button" :aria-current="activeTab === 'agents' ? 'page' : undefined" :class="{ active: activeTab === 'agents' }" @click="activeTab = 'agents'">
         <svg class="settings-tab-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="4" r="1.8" /><circle cx="12" cy="4" r="1.8" /><circle cx="8" cy="12" r="1.8" /><path d="M5.5 5.1l1.4 5.1M10.5 5.1l-1.4 5.1M5.8 4h4.4" /></svg>
@@ -554,6 +576,26 @@ function deleteCustomText(current: string[]) {
           @save-api-key="$emit('save-ai-api-key', $event)"
           @clear-api-key="$emit('clear-ai-api-key')"
           @test-connection="$emit('test-ai-connection')"
+        />
+      </template>
+
+      <template v-else-if="activeTab === 'notion'">
+        <NotionSettingsSection
+          :config="notionConfig"
+          :parent-error="notionParentError"
+          :parent-feedback="notionParentFeedback"
+          :token-error="notionTokenError"
+          :token-feedback="notionTokenFeedback"
+          :test-error="notionTestError"
+          :testing="notionTesting"
+          :test-result="notionTestResult"
+          :save-parent-page="saveNotionParentPage"
+          :clear-parent-page="clearNotionParentPage"
+          :save-token="saveNotionToken"
+          :clear-token="clearNotionToken"
+          :test-connection="testNotionConnection"
+          :messages="notionMessages"
+          @invalidate-test="$emit('invalidate-notion-test')"
         />
       </template>
 
