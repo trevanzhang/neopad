@@ -442,7 +442,7 @@ body {
 }
 
 .tab-context-menu {
-  --tab-context-row-height: clamp(18px, calc((100vh - 112px) / 10), 29px);
+  --tab-context-row-height: clamp(18px, calc((100vh - 112px) / 11), 29px);
   position: fixed;
   z-index: 100;
   display: grid;
